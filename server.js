@@ -130,6 +130,7 @@ async function upsertUser({ email, yandexId, name, avatar }) {
 const mailer = env.SMTP_HOST ? nodemailer.createTransport({
   host: env.SMTP_HOST, port: Number(env.SMTP_PORT || 465), secure: Number(env.SMTP_PORT || 465) === 465,
   auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
+  connectionTimeout: 12000, greetingTimeout: 10000, socketTimeout: 15000,
 }) : null;
 
 app.post('/api/auth/email/start', async (req, res) => {
@@ -149,7 +150,7 @@ app.post('/api/auth/email/start', async (req, res) => {
       text: `Ваш код для входа на сайт «Языковой мост»: ${code}\nКод действует 10 минут.\n\nVotre code de connexion : ${code}\nYour sign-in code: ${code}`,
     });
     res.json({ ok: true });
-  } catch (e) { console.error('mail', e.message); bad(res, 500, 'mail'); }
+  } catch (e) { console.error('mail', e.code || '', e.message); bad(res, 502, 'mail'); }
 });
 
 app.post('/api/auth/email/verify', async (req, res) => {
