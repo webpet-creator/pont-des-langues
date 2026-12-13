@@ -220,7 +220,7 @@ async function home() {
     if (!document.body.contains(box)) return;
     if (S.globe) S.globe.destroy();
     S.globe = m.createGlobe(box, S.land, S.data.kaluga);
-    if (S.globe && S.stats) S.globe.setPoints(globePoints());
+    if (S.globe) S.globe.setPoints(globePoints(), ambientPoints());
   }).catch(() => { /* WebGL indisponible : on garde la page */ });
 
   const loadEvents = async () => {
@@ -251,8 +251,11 @@ async function home() {
     bm.style.width = Math.min(100, st.members / 30 * 100) + '%'; $('#n-m').textContent = `${t('now')}: ${st.members}`;
     bl.style.width = Math.min(100, st.languages / 5 * 100) + '%'; $('#n-l').textContent = `${t('now')}: ${st.languages}`;
   }, 300);
-  if (S.globe) S.globe.setPoints(globePoints());
+  if (S.globe) S.globe.setPoints(globePoints(), ambientPoints());
 }
+// pays reliés à Kalouga en fond : le projet est ouvert à toutes les nationalités (les vrais membres s'affichent en plus, en rouge)
+const AMBIENT = ['FR', 'ES', 'CG', 'TG', 'CI', 'CM', 'SN', 'MA', 'EG', 'NG', 'CN', 'IN', 'VN', 'BR', 'CO', 'KZ', 'UZ', 'TR', 'DE', 'US', 'AO', 'ID'];
+function ambientPoints() { return AMBIENT.map(c => S.data.countries.find(k => k.code === c)).filter(Boolean).map(x => ({ lat: x.lat, lon: x.lon })); }
 function globePoints() {
   return (S.stats ? S.stats.countries_list : []).map(c => { const x = S.data.countries.find(k => k.code === c.code); return x ? { lat: x.lat, lon: x.lon, n: c.n } : null; }).filter(Boolean);
 }

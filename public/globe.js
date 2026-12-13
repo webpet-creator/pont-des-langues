@@ -44,12 +44,14 @@ export function createGlobe(box, land, kaluga) {
   const dyn = new THREE.Group(); world.add(dyn);
   let travellers = [];
 
-  function setPoints(list) {
+  function setPoints(list, ambient = []) {
     dyn.clear(); travellers = [];
-    list.forEach((p, i) => {
+    const real = new Set(list.map(p => p.lat + ',' + p.lon));
+    const all = [...list.map(p => ({ ...p, real: true })), ...ambient.filter(p => !real.has(p.lat + ',' + p.lon)).map(p => ({ ...p, n: 0, real: false }))];
+    all.forEach((p, i) => {
       const v = vec(p.lat, p.lon, 1.01);
-      const size = 0.018 + Math.min(p.n, 20) * 0.003;
-      const m = new THREE.Mesh(new THREE.SphereGeometry(size, 12, 12), new THREE.MeshBasicMaterial({ color: 0xe2603f }));
+      const size = p.real ? 0.02 + Math.min(p.n, 20) * 0.003 : 0.014;
+      const m = new THREE.Mesh(new THREE.SphereGeometry(size, 12, 12), new THREE.MeshBasicMaterial({ color: p.real ? 0xe2603f : 0x9fd3e6 }));
       m.position.copy(v); dyn.add(m);
       if (p.lat === kaluga.lat && p.lon === kaluga.lon) return;
       const dist = v.distanceTo(kv);
@@ -57,9 +59,9 @@ export function createGlobe(box, land, kaluga) {
       const mid = v.clone().add(kv).multiplyScalar(0.5).normalize().multiplyScalar(1 + dist * 0.45);
       const curve = new THREE.QuadraticBezierCurve3(v, mid, kv);
       const geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(64));
-      const line = new THREE.Line(geo, new THREE.LineDashedMaterial({ color: 0xf2b632, dashSize: 0.04, gapSize: 0.025, transparent: true, opacity: 0.85 }));
+      const line = new THREE.Line(geo, new THREE.LineDashedMaterial({ color: p.real ? 0xf2b632 : 0x9fd3e6, dashSize: 0.04, gapSize: 0.025, transparent: true, opacity: p.real ? 0.95 : 0.45 }));
       line.computeLineDistances(); dyn.add(line);
-      const t = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      const t = new THREE.Mesh(new THREE.SphereGeometry(p.real ? 0.016 : 0.011, 8, 8), new THREE.MeshBasicMaterial({ color: p.real ? 0xffffff : 0xf2b632 }));
       dyn.add(t); travellers.push({ curve, mesh: t, off: (i * 0.37) % 1, speed: 0.12 + (i % 5) * 0.02 });
     });
   }
