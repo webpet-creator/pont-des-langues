@@ -118,10 +118,9 @@ nginx -t && systemctl reload nginx
 ufw allow OpenSSH >/dev/null; ufw allow 'Nginx Full' >/dev/null; ufw --force enable >/dev/null
 
 echo "==> 7/7 Certificat HTTPS"
-if [ ! -d "/etc/letsencrypt/live/$DOMAIN" ]; then
-  certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos --register-unsafely-without-email --redirect \
-    || echo "!! HTTPS pas encore actif : le domaine ne pointe peut-être pas encore vers ce serveur. Relance plus tard : certbot --nginx -d $DOMAIN"
-fi
+# (re)met en place le certificat à chaque exécution : la config Nginx ci-dessus vient d'être réécrite
+certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos --register-unsafely-without-email --redirect --keep-until-expiring \
+  || echo "!! HTTPS pas encore actif : le domaine ne pointe peut-être pas encore vers ce serveur. Relance plus tard : certbot --nginx -d $DOMAIN"
 
 sleep 2
 systemctl --no-pager --lines=5 status pont || true
